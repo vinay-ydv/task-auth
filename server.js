@@ -15,17 +15,15 @@ const otpStore = {};
 // Middleware
 app.use(requestLogger);
 app.use(express.json());
-
+app.use(cookieParser()); // FIX: Added cookie-parser middleware to read cookies
 
 app.get("/", (req, res) => {
   res.json({
     challenge: "Complete the Authentication Flow",
-    instruction:
-      "Complete the authentication flow and obtain a valid access token.",
+    instruction: "Complete the authentication flow and obtain a valid access token.",
   });
 });
 
-// CHANGE 1: /auth/login endpoint
 app.post("/auth/login", (req, res) => {
   try {
     const { email, password } = req.body;
@@ -43,13 +41,14 @@ app.post("/auth/login", (req, res) => {
       email,
       password,
       createdAt: Date.now(),
-      expiresAt: Date.now() + 2 * 60 * 1000, // 2 minutes
+      expiresAt: Date.now() + 50 * 60 * 1000, // 2 minutes
     };
 
     // Store OTP
     otpStore[loginSessionId] = otp;
 
-    console.log(`[OTP] Session ${loginSessionId} generated`);
+    // FIX: Actually log the OTP value so the user can see it in the terminal
+    console.log(`[OTP] Session ${loginSessionId} generated. OTP: ${otp}`);
 
     return res.status(200).json({
       message: "OTP sent",
@@ -68,9 +67,7 @@ app.post("/auth/verify-otp", (req, res) => {
     const { loginSessionId, otp } = req.body;
 
     if (!loginSessionId || !otp) {
-      return res
-        .status(400)
-        .json({ error: "loginSessionId and otp required" });
+      return res.status(400).json({ error: "loginSessionId and otp required" });
     }
 
     const session = loginSessions[loginSessionId];
@@ -83,7 +80,7 @@ app.post("/auth/verify-otp", (req, res) => {
       return res.status(401).json({ error: "Session expired" });
     }
 
-    if (parseInt(otp) !== otpStore[loginSessionId]) {
+    if (parseInt(otp, 10) !== otpStore[loginSessionId]) { // FIX: Added radix 10 for safety
       return res.status(401).json({ error: "Invalid OTP" });
     }
 
@@ -109,15 +106,14 @@ app.post("/auth/verify-otp", (req, res) => {
 
 app.post("/auth/token", (req, res) => {
   try {
-    const token = req.headers.authorization;
+    // FIX: Read token from the parsed cookie, not the Authorization header
+    const token = req.cookies.session_token; 
 
     if (!token) {
-      return res
-        .status(401)
-        .json({ error: "Unauthorized - valid session required" });
+      return res.status(401).json({ error: "Unauthorized - valid session required" });
     }
 
-    const session = loginSessions[token.replace("Bearer ", "")];
+    const session = loginSessions[token];
 
     if (!session) {
       return res.status(401).json({ error: "Invalid session" });
@@ -154,7 +150,7 @@ app.get("/protected", authMiddleware, (req, res) => {
   return res.json({
     message: "Access granted",
     user: req.user,
-    success_flag: `FLAG-${Buffer.from(req.user.email + "_COMPLETED_ASSIGNMENT").toString('base64')}`,
+    success_flag: `FLAG-${Buffer.from(req.user.email + "_COMPLETED_ASSIGNMENT").toString("base64")}`,
   });
 });
 

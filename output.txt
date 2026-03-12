@@ -1,0 +1,23 @@
+ #### Task 1 ####
+
+C:\Users\vinay\Downloads\taskk\broken_auth_assignment>curl -X POST http://localhost:3000/auth/login -H "Content-Type: application/json" -d 
+"{\"email\":\"vinayydv2003@gmail.com\",\"password\":\"Vinay@123\"}"
+{"message":"OTP sent","loginSessionId":"6oti7l"}
+
+Server running at http://localhost:3000
+POST /auth/login
+[OTP] Session 6oti7l generated. OTP: 477233
+POST /auth/login -> 200 (126ms)
+
+#### Task2 ###
+C:\Users\vinay\Downloads\taskk\broken_auth_assignment>curl -c cookies.txt -X POST http://localhost:3000/auth/verify-otp -H "Content-Type: application/json" -d "{\"loginSessionId\":\"6oti7l\",\"otp\":\"477233\"}"
+{"message":"OTP verified","sessionId":"6oti7l"}
+
+
+### Task3 ##
+C:\Users\vinay\Downloads\taskk\broken_auth_assignment>curl -b cookies.txt -X POST http://localhost:3000/auth/token
+{"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InZpbmF5eWR2MjAwM0BnbWFpbC5jb20iLCJzZXNzaW9uSWQiOiI2b3RpN2wiLCJpYXQiOjE3NzMyODE3NTgsImV4cCI6MTc3MzI4MjY1OH0.h6BDFoWVQSciA-SfztMhl-qbk6JI7VPKg54yT6nAUV8","expires_in":900}
+
+### Task4 ###
+C:\Users\vinay\Downloads\taskk\broken_auth_assignment>curl -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InZpbmF5eWR2MjAwM0BnbWFpbC5jb20iLCJzZXNzaW9uSWQiOiI2b3RpN2wiLCJpYXQiOjE3NzMyODE3NTgsImV4cCI6MTc3MzI4MjY1OH0.h6BDFoWVQSciA-SfztMhl-qbk6JI7VPKg54yT6nAUV8" http://localhost:3000/protected
+{"message":"Access granted","user":{"email":"vinayydv2003@gmail.com","sessionId":"6oti7l","iat":1773281758,"exp":1773282658},"success_flag":"FLAG-dmluYXl5ZHYyMDAzQGdtYWlsLmNvbV9DT01QTEVURURfQVNTSUdOTUVOVA=="}
